@@ -1,3 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 42 30" fill="#ff520f">
-  <path d="M0 2h9l6 17-5 9zm13 0h9l.8 2-5 10zM32 2h10L26 28H15z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 42 30">
+  <linearGradient id="ink" x1="0" y1="1" x2="0.8" y2="0">
+    <stop stop-color="#175cff"/>
+    <stop offset="0.6" stop-color="#048aff"/>
+    <stop offset="1" stop-color="#00cbef"/>
+  </linearGradient>
+  <path fill="url(#ink)" d="M0 2h9l6 17-5 9zm13 0h9l.8 2-5 10zM32 2h10L26 28H15z"/>
 </svg>

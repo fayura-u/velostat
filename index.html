@@ -8,18 +8,20 @@
       name="description"
       content="Explore 3.29 million Capital Bikeshare rides in Washington, D.C. from 2011 through 2012. Compare years, rider types, weekdays and hours."
     />
-    <meta name="theme-color" content="#f8f5ef" />
+    <meta name="theme-color" content="#fbfcff" />
     <link rel="icon" href="/mark.svg" type="image/svg+xml" />
     <link rel="preload" href="/src/peloton.webp" as="image" />
     <link rel="stylesheet" href="/src/style.css" />
+    <link rel="stylesheet" href="/src/pattern.css" />
     <script type="module" src="/src/main.js"></script>
   </head>
   <body>
+    <div class="sky-pattern" aria-hidden="true"></div>
     <a class="skip" href="#main">Skip to content</a>
     <header>
       <div class="wrap masthead">
         <a class="brand" href="#overview" aria-label="VeloStat overview"
-          ><img src="/mark.svg" width="40" height="30" alt="" /><span>Velostat</span></a
+          ><img src="/mark.svg" width="40" height="30" alt="" /><span>VeloStat</span></a
         >
         <nav aria-label="Main navigation">
           <a href="#overview" id="nav-overview" aria-current="page"
@@ -41,21 +43,14 @@
             <img src="/src/peloton.webp" width="2172" height="724" alt="" fetchpriority="high" />
           </div>
           <div class="identity">
-            <div class="eyebrow mono">
-              <svg aria-hidden="true" width="29" height="18" viewBox="0 0 30 18" fill="currentColor">
-                <path
-                  id="star"
-                  d="m5 0 1 2.25 2.5.25-1.9 1.7.5 2.5L5 5.4 2.9 6.7l.5-2.5-1.9-1.7L4 2.25Z"
-                />
-                <use href="#star" x="10" />
-                <use href="#star" x="20" />
-                <path d="M0 9h30v3H0zm0 6h30v3H0z" />
-              </svg>
-              Washington, D.C.<span class="slash">/</span><span class="report">Ridership report</span>
+            <div class="eyebrow">
+              <i data-lucide="map-pin"></i>Washington, D.C.
+              <span>2011–2012</span>
             </div>
-            <h1><span>Capital Bikeshare</span></h1>
+            <h1>Capital <span>Bikeshare</span></h1>
             <div class="filters">
               <div class="segmented" role="group" aria-label="Year">
+                <span class="selection" aria-hidden="true"></span>
                 <button data-year="all" aria-pressed="true">All years</button>
                 <button data-year="2011" aria-pressed="false">2011</button>
                 <button data-year="2012" aria-pressed="false">2012</button>
@@ -72,7 +67,6 @@
             </div>
           </div>
         </div>
-        <span class="race-line" aria-hidden="true"></span>
       </section>
 
       <noscript>Enable JavaScript to explore this dashboard.</noscript>
@@ -107,7 +101,10 @@
             </div>
             <div class="stat">
               <h2><i data-lucide="trophy"></i>Peak day</h2>
-              <div class="reading"><strong id="peak"></strong><time id="peak-date"></time></div>
+              <div class="reading">
+                <strong id="peak"></strong>
+                <time id="peak-date"></time>
+              </div>
             </div>
             <div class="stat">
               <h2><i data-lucide="clock"></i>Peak hour</h2>
@@ -229,6 +226,12 @@
           CSV exports include one row per matching date, with hourly columns from 00 to 23. In Data
           explorer, the export includes all search matches across pages.
         </p>
+        <h3>Design credits</h3>
+        <p>
+          Cycling illustration by <a href="https://www.freepik.com/" target="_blank" rel="noopener">Freepik</a>,
+          extended for this banner with ImageGen. Background pattern by
+          <a href="https://uiverse.io/SelfMadeSystem/sweet-dolphin-36" target="_blank" rel="noopener">SelfMadeSystem on Uiverse</a>.
+        </p>
         <p><a href="/NOTICE.txt" target="_blank" rel="noopener">Dataset, library and font credits</a></p>
       </div>
     </dialog>
@@ -236,10 +239,13 @@
     <dialog id="detail" aria-labelledby="detail-title">
       <div class="dialog-head">
         <div>
-          <h2 id="detail-title"></h2>
+          <h2>
+            <button type="button">
+              <span id="detail-title"></span><span class="sr-only"> — close chart</span>
+            </button>
+          </h2>
           <p id="detail-filters"></p>
         </div>
-        <button data-close class="icon" aria-label="Close chart"><i data-lucide="x"></i></button>
       </div>
       <div class="detail-body">
         <div id="large-chart"></div>

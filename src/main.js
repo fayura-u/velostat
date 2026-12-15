@@ -1,7 +1,8 @@
-import { animate, stagger } from 'animejs'
+import { animate, stagger, utils } from 'animejs'
 import {
   createIcons,
   LayoutGrid,
+  MapPin,
   Table2,
   Info,
   Download,
@@ -34,6 +35,7 @@ const $ = (selector) => document.querySelector(selector)
 const $$ = (selector) => document.querySelectorAll(selector)
 const icons = {
   LayoutGrid,
+  MapPin,
   Table2,
   Info,
   Download,
@@ -60,11 +62,27 @@ const isExplorer = () => location.hash === '#explorer'
 const dayType = () => $('#days').value
 const buttons = $$('[data-year]')
 const detail = $('#detail')
+const pattern = $('.sky-pattern')
+const finePointer = matchMedia('(hover: hover) and (pointer: fine)')
 let expandedChart
+let dialogSource
+let dialogMotion
+
+window.addEventListener('pointermove', ({ clientX, clientY }) => {
+  if (reducedMotion.matches || !finePointer.matches) return
+  pattern.style.setProperty('--x', clientX + 'px')
+  pattern.style.setProperty('--y', clientY + 'px')
+})
 
 function intro() {
   if (reducedMotion.matches) return
-  animate('.art img', { x: [65, 0], opacity: [0, 1], duration: 850, ease: 'out(4)' })
+  animate('.art img', {
+    x: ['5%', '0%'],
+    scale: [1.07, 1],
+    opacity: [0, 1],
+    duration: 950,
+    ease: 'out(4)',
+  })
   animate('.identity > *', {
     y: [10, 0],
     opacity: [0, 1],
@@ -76,14 +94,23 @@ function intro() {
 
 function sparkLine(values) {
   const max = Math.max(...values)
-  const coords = values.map((v, i) => [1 + (94 * i) / (values.length - 1), 39 - (v / max) * 36])
-  const path = 'M' + coords.map(([x, y]) => x.toFixed(1) + ',' + y.toFixed(1)).join(' L')
+  const points = values.map((value, i) => ({
+    x: 1 + (94 * i) / (values.length - 1),
+    y: 40 - (value / max) * 36,
+  }))
+  let path = `M1,${points[0].y}`
+  for (let i = 1; i < points.length; i++) {
+    const previous = points[i - 1]
+    const { x, y } = points[i]
+    const middle = (x + previous.x) / 2
+    path += ` C${middle},${previous.y} ${middle},${y} ${x},${y}`
+  }
   return `<defs><linearGradient id="wash" x2="0" y2="1">
-    <stop offset="0" stop-color="currentColor" stop-opacity=".25"/>
+    <stop offset="0" stop-color="currentColor" stop-opacity=".4"/>
     <stop offset="1" stop-color="currentColor" stop-opacity="0"/>
   </linearGradient></defs>
   <path d="${path} V42 H1Z" fill="url(#wash)"/>
-  <path d="${path}" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>`
+  <path d="${path}" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/>`
 }
 
 function sparkBars(values) {
@@ -91,10 +118,11 @@ function sparkBars(values) {
   const step = Math.min(14, 96 / values.length)
   return values
     .map((v, i) => {
-      const height = Math.max(2, (v / max) * 38)
+      const height = v ? Math.max(2, (v / max) * 38) : 38
+      const opacity = v === max ? 1 : v ? 0.18 + (v / max) * 0.45 : 0.08
       const x = 96 - (values.length - i) * step
-      return `<rect x="${x}" y="${40 - height}" width="${step * 0.7}" height="${height}"
-      rx=".7" fill="currentColor" opacity="${v === max ? 1 : 0.35 + (v / max) * 0.35}"/>`
+      return `<rect x="${x}" y="${40 - height}" width="${step * 0.64}" height="${height}"
+      rx="${step * 0.3}" fill="currentColor" opacity="${opacity}"/>`
     })
     .join('')
 }
@@ -107,7 +135,8 @@ function renderStats() {
   $('#peak-date').dateTime = summary.peak.date
   $('#hour').textContent = hourLabel(summary.peakHour)
   $('#trend-mini').innerHTML = sparkLine(summary.monthly)
-  $('#day-mini').innerHTML = sparkBars(summary.weekday.map((d) => d.average))
+  const averages = weekdays.map((label) => summary.weekday.find((d) => d.label === label)?.average ?? 0)
+  $('#day-mini').innerHTML = sparkBars(averages)
   $('#hour-mini').innerHTML = sparkBars(summary.hours)
   if (!reducedMotion.matches) {
     animate('.reading strong', {
@@ -135,17 +164,70 @@ function draw(key, container = $('#panel-' + key)) {
   }
 }
 
-function showDialog(dialog) {
+function zoomOrigin(dialog) {
+  const card = dialogSource?.getBoundingClientRect()
+  if (!card?.width) return { x: 0, y: 0, scale: 0.82 }
+
+  // Use a single scale so the chart keeps its proportions, even on narrow screens.
+  return {
+    x: card.left + card.width / 2 - document.documentElement.clientWidth / 2,
+    y: card.top + card.height / 2 - window.innerHeight / 2,
+    scale: Math.min(0.8, card.width / dialog.offsetWidth, card.height / dialog.offsetHeight),
+  }
+}
+
+function showDialog(dialog, source, renderContent) {
+  dialogSource = source
   dialog.showModal()
   dialog.scrollTop = 0
-  if (!reducedMotion.matches)
-    animate(dialog, { y: [12, 0], opacity: [0, 1], duration: 250, ease: 'out(3)' })
+  // Let Chart.js measure the full-size canvas before applying the zoom.
+  renderContent?.()
+  if (reducedMotion.matches) return
+
+  const { x, y, scale } = zoomOrigin(dialog)
+  dialogMotion = animate(dialog, {
+    x: [x, 0],
+    y: [y, 0],
+    scale: [scale, 1],
+    opacity: { from: 0, to: 1, duration: 170 },
+    duration: 420,
+    ease: 'outCubic',
+    onComplete: utils.cleanInlineStyles,
+  })
+}
+
+function closeDialog(dialog, immediate = false) {
+  if (!dialog.open || (dialog.classList.contains('closing') && !immediate)) return
+  dialogMotion?.cancel()
+  const finish = () => {
+    dialog.close()
+    if (dialog === detail) {
+      expandedChart?.destroy()
+      expandedChart = null
+    }
+    dialog.classList.remove('closing')
+    dialogMotion = null
+    dialogSource = null
+    dialog.style.removeProperty('transform')
+    dialog.style.removeProperty('opacity')
+  }
+  if (immediate || reducedMotion.matches) return finish()
+
+  dialog.classList.add('closing')
+  dialogMotion = animate(dialog, {
+    ...zoomOrigin(dialog),
+    opacity: 0,
+    duration: 240,
+    ease: 'inOutQuad',
+    onComplete: finish,
+  })
 }
 
 function expand(key) {
   const container = $('#large-chart')
   container.className = 'panel ' + key
   container.innerHTML = chartMarkup(key, true)
+  if (key === 'mix') container.dataset.share = $('#panel-mix').dataset.share
   const select = container.querySelector('select')
   if (select) {
     select.value = $('#panel-' + key + ' select').value
@@ -156,8 +238,7 @@ function expand(key) {
   $('#detail-filters').textContent =
     (year === 'all' ? '2011–2012' : year) + '  /  ' + $('#days').selectedOptions[0].textContent
   detail.querySelector('details').open = false
-  showDialog(detail)
-  draw(key, container)
+  showDialog(detail, $('#panel-' + key), () => draw(key, container))
 }
 
 function initializePanels() {
@@ -202,9 +283,7 @@ function renderTable() {
 
 function render() {
   if (!data) return
-  if (summary && !reducedMotion.matches) {
-    animate('.race-line', { x: ['0%', '390%'], duration: 620, ease: 'inOut(3)' })
-  }
+  const entering = !summary || $(isExplorer() ? '#explorer-panel' : '#overview-panel').hidden
   filtered = filterDays(data, year, dayType())
   summary = summarize(filtered)
   $('#overview-panel').hidden = isExplorer()
@@ -219,6 +298,15 @@ function render() {
   } else {
     renderStats()
     for (const key of Object.keys(panels)) draw(key)
+  }
+  if (entering && !reducedMotion.matches) {
+    animate(isExplorer() ? '.explorer' : '.stat, .charts .panel', {
+      y: [16, 0],
+      opacity: [0, 1],
+      delay: stagger(55),
+      duration: 550,
+      ease: 'out(3)',
+    })
   }
   $('#feedback').textContent =
     `${number(summary.total)} rides across ${filtered.length} days in the selected period.`
@@ -275,13 +363,19 @@ for (const [key, delta] of [
   $('#' + key).addEventListener('click', () => {
     page += delta
     renderTable()
-    if ($('.records').getBoundingClientRect().top < 0) $('.records').scrollIntoView()
+    const records = $('.records')
+    if (records.getBoundingClientRect().top < $('header').offsetHeight) records.scrollIntoView()
   })
 }
 
 $$('[data-about]').forEach((button) => button.addEventListener('click', () => showDialog($('#about'))))
 $$('dialog').forEach((dialog) => {
-  dialog.querySelector('[data-close]').addEventListener('click', () => dialog.close())
+  dialog.querySelector('[data-close]').addEventListener('click', () => closeDialog(dialog))
+  dialog.addEventListener('cancel', (event) => {
+    // A second Escape can force a native close before the exit animation ends.
+    event.preventDefault()
+    closeDialog(dialog, !event.cancelable)
+  })
   dialog.addEventListener('click', (event) => {
     if (event.target !== dialog) return
     const rect = dialog.getBoundingClientRect()
@@ -291,11 +385,8 @@ $$('dialog').forEach((dialog) => {
       event.clientY < rect.top ||
       event.clientY > rect.bottom
     )
-      dialog.close()
+      closeDialog(dialog)
   })
-})
-detail.addEventListener('close', () => {
-  expandedChart?.destroy()
 })
 
 async function start() {
@@ -303,10 +394,7 @@ async function start() {
   loadIcons(document)
   intro()
   // Chart and KPI fonts are needed before the initially hidden panels are shown.
-  const fonts = Promise.all([
-    document.fonts.load('500 12px "IBM Plex Mono"'),
-    document.fonts.load('700 16px Archivo'),
-  ]).catch(() => {}) // CSS fallbacks keep the dashboard usable if fonts are unavailable.
+  const fonts = document.fonts.load('600 14px "Plus Jakarta Sans"').catch(() => {})
   const response = await fetch('/data/rides.json')
   if (!response.ok) throw new Error('Ride data unavailable')
   const records = await response.json()

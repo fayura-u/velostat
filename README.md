@@ -20,7 +20,7 @@ VeloStat is a single-page ridership dashboard for Washington, D.C. It explores h
 | Visualization | Chart.js type | What the chart measures |
 | --- | --- | --- |
 | Ride volume | Line | Rental totals for each year, aligned by month, quarter or calendar day. February 29 occurs only in 2012. |
-| Rider mix | Pie | Each membership category's share of selected rentals. The legend gives exact totals. |
+| Rider mix | Pie with a center cutout | Select a rider type in the legend or ring to see its share of rentals. The legend gives exact totals. |
 | Rides by hour | Bar | Counts by local start hour. The daily average divides each hour's total by the number of selected dates. |
 | Rides by weekday | Bar | Totals by day of the week, or the average per matching weekday. Each weekday uses its own date count. |
 
@@ -76,6 +76,8 @@ Set `CHROMIUM_PATH` to a compatible local browser executable to use an existing 
 
 ## Design credits
 
-The sports editorial layout draws on [Bicycle Speed Shop](https://www.awwwards.com/sites/bicycle-speed-shop) for the high-contrast cycling imagery and [Cycles Cavale](https://www.awwwards.com/sites/cycles-cavale) for the oversized type and asymmetrical composition. The black, orange and warm paper palette carries through to the charts. The illustration was generated for this project as a stylized view of cycling in Washington, D.C.
+The cycling illustration is by [Freepik](https://www.freepik.com/). ImageGen extended the park and skyline to the left for the 2172 × 724 banner. The animated background adapts [SelfMadeSystem’s pattern on Uiverse](https://uiverse.io/SelfMadeSystem/sweet-dolphin-36) with a light palette and a pointer highlight.
 
-Anton, Archivo and IBM Plex Mono are bundled through Fontsource. See [third-party notices](public/NOTICE.txt) for font, icon, library and dataset credits.
+The dashboard takes cues from the soft shadows of [BlueCore](https://dribbble.com/shots/26778249-BlueCore-Dashboard-UI-Powering-Productivity-at-the-Core-Figma) and the chart layout in [Analytics, Charts & Reports](https://dribbble.com/shots/27938384-Dashboard-UI-Design-Analytics-Charts-Reports).
+
+Plus Jakarta Sans is bundled through Fontsource. See [third-party notices](public/NOTICE.txt) for font, icon, library and dataset credits.
