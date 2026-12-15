@@ -1,0 +1,29 @@
+{
+  "name": "velostat",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Explore two years of Capital Bikeshare trips in Washington, D.C.",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test tests/*.test.js",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@fontsource-variable/archivo": "5.3.1",
+    "@fontsource/anton": "5.3.1",
+    "@fontsource/ibm-plex-mono": "5.3.2",
+    "animejs": "4.5.0",
+    "chart.js": "4.6.3",
+    "lucide": "1.92.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0",
+    "vite": "8.4.4"
+  }
+}

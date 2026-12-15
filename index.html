@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>VeloStat — Capital Bikeshare</title>
+    <meta
+      name="description"
+      content="Explore 3.29 million Capital Bikeshare rides in Washington, D.C. from 2011 through 2012. Compare years, rider types, weekdays and hours."
+    />
+    <meta name="theme-color" content="#f8f5ef" />
+    <link rel="icon" href="/mark.svg" type="image/svg+xml" />
+    <link rel="preload" href="/src/peloton.webp" as="image" />
+    <link rel="stylesheet" href="/src/style.css" />
+    <script type="module" src="/src/main.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="wrap masthead">
+        <a class="brand" href="#overview" aria-label="VeloStat overview"
+          ><img src="/mark.svg" width="40" height="30" alt="" /><span>Velostat</span></a
+        >
+        <nav aria-label="Main navigation">
+          <a href="#overview" id="nav-overview" aria-current="page"
+            ><i data-lucide="layout-grid"></i>Overview</a
+          >
+          <a href="#explorer" id="nav-explorer"><i data-lucide="table-2"></i>Data explorer</a>
+          <button data-about aria-haspopup="dialog"><i data-lucide="info"></i>About</button>
+        </nav>
+        <button class="solid button" id="export" disabled>
+          <i data-lucide="download"></i>Export CSV
+        </button>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero" aria-label="Dashboard filters">
+        <div class="wrap">
+          <div class="art">
+            <img src="/src/peloton.webp" width="2172" height="724" alt="" fetchpriority="high" />
+          </div>
+          <div class="identity">
+            <div class="eyebrow mono">
+              <svg aria-hidden="true" width="29" height="18" viewBox="0 0 30 18" fill="currentColor">
+                <path
+                  id="star"
+                  d="m5 0 1 2.25 2.5.25-1.9 1.7.5 2.5L5 5.4 2.9 6.7l.5-2.5-1.9-1.7L4 2.25Z"
+                />
+                <use href="#star" x="10" />
+                <use href="#star" x="20" />
+                <path d="M0 9h30v3H0zm0 6h30v3H0z" />
+              </svg>
+              Washington, D.C.<span class="slash">/</span><span class="report">Ridership report</span>
+            </div>
+            <h1><span>Capital Bikeshare</span></h1>
+            <div class="filters">
+              <div class="segmented" role="group" aria-label="Year">
+                <button data-year="all" aria-pressed="true">All years</button>
+                <button data-year="2011" aria-pressed="false">2011</button>
+                <button data-year="2012" aria-pressed="false">2012</button>
+              </div>
+              <label class="select day-filter">
+                <i data-lucide="calendar-days"></i>
+                <select id="days" aria-label="Day type">
+                  <option value="all">All days</option>
+                  <option value="weekday">Weekdays</option>
+                  <option value="weekend">Weekends</option>
+                </select>
+                <i data-lucide="chevron-down"></i>
+              </label>
+            </div>
+          </div>
+        </div>
+        <span class="race-line" aria-hidden="true"></span>
+      </section>
+
+      <noscript>Enable JavaScript to explore this dashboard.</noscript>
+      <div id="status" class="wrap" role="status">Loading ride data…</div>
+
+      <div id="overview-panel" hidden>
+        <section class="stats" aria-label="Ride statistics">
+          <div class="wrap">
+            <div class="stat">
+              <h2><i data-lucide="bike"></i>Total rides</h2>
+              <div class="reading">
+                <strong id="total"></strong
+                ><svg
+                  id="trend-mini"
+                  viewBox="0 0 96 42"
+                  role="img"
+                  aria-label="Monthly ride totals"
+                ></svg>
+              </div>
+            </div>
+            <div class="stat">
+              <h2><i data-lucide="calendar-days"></i>Daily average</h2>
+              <div class="reading">
+                <strong id="average"></strong
+                ><svg
+                  id="day-mini"
+                  viewBox="0 0 96 42"
+                  role="img"
+                  aria-label="Daily averages by day of week"
+                ></svg>
+              </div>
+            </div>
+            <div class="stat">
+              <h2><i data-lucide="trophy"></i>Peak day</h2>
+              <div class="reading"><strong id="peak"></strong><time id="peak-date"></time></div>
+            </div>
+            <div class="stat">
+              <h2><i data-lucide="clock"></i>Peak hour</h2>
+              <div class="reading">
+                <strong id="hour"></strong
+                ><svg
+                  id="hour-mini"
+                  viewBox="0 0 96 42"
+                  role="img"
+                  aria-label="Total rides by hour"
+                ></svg>
+              </div>
+            </div>
+          </div>
+        </section>
+        <div class="wrap charts" id="charts"></div>
+      </div>
+
+      <section class="wrap explorer" id="explorer-panel" hidden>
+        <div class="table-tools">
+          <div>
+            <h2>Daily ride data</h2>
+            <p id="matches" role="status"></p>
+          </div>
+          <label class="search">
+            <i data-lucide="search"></i>
+            <input
+              id="query"
+              aria-label="Search dates or days"
+              type="search"
+              placeholder="Search date or day, e.g. Sep 15"
+            />
+          </label>
+        </div>
+        <div class="records">
+          <table>
+            <caption class="sr-only">
+              Daily ride counts. Select any column to change the sort order.
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col"><button data-sort="date">Date</button></th>
+                <th scope="col"><button data-sort="registered">Registered</button></th>
+                <th scope="col"><button data-sort="casual">Casual</button></th>
+                <th scope="col"><button data-sort="total">Total rides</button></th>
+              </tr>
+            </thead>
+            <tbody id="records"></tbody>
+          </table>
+          <div id="empty" hidden>
+            No dates match your search. <button id="clear-search">Clear search</button>
+          </div>
+          <div class="pagination">
+            <span id="page-count"></span>
+            <button id="prev" aria-label="Previous page" class="icon">
+              <i data-lucide="chevron-left"></i>
+            </button>
+            <button id="next" aria-label="Next page" class="icon">
+              <i data-lucide="chevron-right"></i>
+            </button>
+          </div>
+        </div>
+      </section>
+      <p role="status" id="feedback" class="sr-only"></p>
+    </main>
+
+    <footer class="wrap">
+      <span><img src="/mark.svg" alt="" width="25" height="19" />Capital Bikeshare · 2011–2012</span>
+      <button data-about aria-haspopup="dialog">
+        Data &amp; methodology<i data-lucide="arrow-up-right"></i>
+      </button>
+      <a href="https://doi.org/10.24432/C5W894" target="_blank" rel="noopener"
+        >UCI Machine Learning Repository<i data-lucide="arrow-up-right"></i
+      ></a>
+    </footer>
+
+    <dialog id="about" aria-labelledby="about-heading">
+      <div class="dialog-head">
+        <h2 id="about-heading">About VeloStat</h2>
+        <button data-close class="icon" aria-label="Close about"><i data-lucide="x"></i></button>
+      </div>
+      <div class="explanation">
+        <p>
+          How did Washington, D.C. ride in 2011 and 2012? VeloStat brings together all 3,292,679 rentals
+          recorded in the Capital Bikeshare dataset across 731 days.
+        </p>
+        <h3>Reading the numbers</h3>
+        <p>
+          Each ride counts once, even if the same person took several trips. Registered and casual refer
+          to the rider’s membership status for each trip.
+        </p>
+        <p>
+          Daily averages divide the selected rides by the number of matching dates. Peak day is the
+          busiest single date. Peak hour is the local hour with the most rides across all matching dates.
+        </p>
+        <p>
+          Weekdays run Monday to Friday, including holidays. Weekends cover Saturday and Sunday. The
+          years are aligned by calendar date, so only 2012 includes February 29.
+        </p>
+        <h3>Source &amp; processing</h3>
+        <p>
+          Hadi Fanaee-T (2013),
+          <a href="https://doi.org/10.24432/C5W894" target="_blank" rel="noopener"
+            >Bike Sharing Dataset</a
+          >, UCI Machine Learning Repository. Based on
+          <a href="https://capitalbikeshare.com/system-data" target="_blank" rel="noopener"
+            >Capital Bikeshare system data</a
+          >. Licensed under
+          <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener"
+            >CC BY 4.0</a
+          >.
+        </p>
+        <p>
+          We joined daily rental counts with hourly totals and removed unrelated fields. Unreported hours
+          contribute no rides and appear blank in the CSV. Hourly sums match the published total every
+          day.
+        </p>
+        <p>
+          CSV exports include one row per matching date, with hourly columns from 00 to 23. In Data
+          explorer, the export includes all search matches across pages.
+        </p>
+        <p><a href="/NOTICE.txt" target="_blank" rel="noopener">Dataset, library and font credits</a></p>
+      </div>
+    </dialog>
+
+    <dialog id="detail" aria-labelledby="detail-title">
+      <div class="dialog-head">
+        <div>
+          <h2 id="detail-title"></h2>
+          <p id="detail-filters"></p>
+        </div>
+        <button data-close class="icon" aria-label="Close chart"><i data-lucide="x"></i></button>
+      </div>
+      <div class="detail-body">
+        <div id="large-chart"></div>
+        <p id="description"></p>
+        <details>
+          <summary>View chart data</summary>
+          <div class="numbers"></div>
+        </details>
+      </div>
+    </dialog>
+  </body>
+</html>

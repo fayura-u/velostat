@@ -1,0 +1,10 @@
+node_modules/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+.vercel/
+test-results/
+playwright-report/
+__pycache__/
