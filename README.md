@@ -2,11 +2,11 @@
 
 VeloStat is a single-page ridership dashboard for Washington, D.C. It explores how bike rentals changed between 2011 and 2012, when demand peaked, and what share of trips registered and casual riders made.
 
-**Vercel deployment** · Pending the first public deployment. Add the production URL here after deploying.
+**[Open the live dashboard](https://velostat-web.vercel.app/)** · [Explore daily ride data](https://velostat-web.vercel.app/#explorer)
 
 [Desktop screenshot](docs/desktop.png) · [Mobile screenshot](docs/mobile.png) · [Data explorer screenshot](docs/explorer.png)
 
-![VeloStat showing monthly ride volume, rider mix, hourly activity and weekday patterns](docs/desktop.png)
+[![Open VeloStat to explore monthly ride volume, rider mix, hourly activity and weekday patterns](docs/desktop.png)](https://velostat-web.vercel.app/)
 
 ## Findings
 
@@ -67,16 +67,13 @@ Open the URL printed by Vite. The application uses HTML, CSS, JavaScript modules
 
 Set `CHROMIUM_PATH` to a compatible local browser executable to use an existing installation. The tests use port 4173. The interface honors reduced-motion preferences.
 
-## Publish on GitHub and Vercel
+## Deployment
 
-1. Push the project's `main` branch to a GitHub repository accessible to the reviewer.
-2. In Vercel, import that repository and select the folder containing `package.json` as the project root. The included `vercel.json` selects Vite, `npm run build` and `dist`.
-3. Deploy and verify the production URL in a signed-out browser on both desktop and smartphone.
-4. Replace the deployment line above with the public link. Commit and push the updated README.
+Vercel hosts the dashboard at [velostat-web.vercel.app](https://velostat-web.vercel.app/). The [deployment configuration](vercel.json) uses Vite to run `npm run build` and serves the static files from `dist/`, including the ride data.
 
 ## Design credits
 
-The cycling illustration is by [Freepik](https://www.freepik.com/). ImageGen extended the park and skyline to the left for the 2172 × 724 banner. The animated background adapts [SelfMadeSystem’s pattern on Uiverse](https://uiverse.io/SelfMadeSystem/sweet-dolphin-36) with a light palette and a pointer highlight.
+The cycling illustration is by [Freepik](https://www.freepik.com/). ImageGen extended the park and skyline to the left for the 2172 × 724 banner. The dotted background adapts [SelfMadeSystem’s pattern on Uiverse](https://uiverse.io/SelfMadeSystem/sweet-dolphin-36) with a light palette and a blue highlight that follows the pointer.
 
 The dashboard takes cues from the soft shadows of [BlueCore](https://dribbble.com/shots/26778249-BlueCore-Dashboard-UI-Powering-Productivity-at-the-Core-Figma) and the chart layout in [Analytics, Charts & Reports](https://dribbble.com/shots/27938384-Dashboard-UI-Design-Analytics-Charts-Reports).
 
