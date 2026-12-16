@@ -45,7 +45,7 @@ export const panels = {
 export function chartMarkup(key, expanded = false) {
   const { title, options } = panels[key]
   return `<div class="panel-head">
-      ${expanded ? '' : `<h2><button type="button" aria-haspopup="dialog" aria-controls="detail">${title}</button></h2>`}
+      ${expanded ? '' : `<h2><button class="expand" type="button" aria-haspopup="dialog" aria-controls="detail">${title}</button></h2>`}
       ${
         options
           ? `<label class="select">
@@ -286,12 +286,13 @@ function showTip({ chart, tooltip }) {
   })
   tip.innerHTML = tooltip.title[0] + lines.join('')
   const { caretX, caretY } = tooltip
-  const space = chart.width - tip.offsetWidth
+  const width = tip.offsetWidth
+  const height = tip.offsetHeight
+  const space = chart.width - width
   // Offset the tooltip from the hovered points, including near the plot edges.
-  const left = caretX + 16 <= space ? caretX + 16 : caretX - tip.offsetWidth - 16
-  const top = Math.max(0, Math.min(caretY - tip.offsetHeight / 2, chart.height - tip.offsetHeight))
-  tip.style.left = Math.max(0, Math.min(left, space)) + 'px'
-  tip.style.top = top + 'px'
+  const left = caretX + 16 <= space ? caretX + 16 : caretX - width - 16
+  const top = Math.max(0, Math.min(caretY - height / 2, chart.height - height))
+  tip.style.transform = `translate(${Math.max(0, Math.min(left, space))}px, ${top}px)`
 }
 
 function datasets(key, model, frequency) {

@@ -20,13 +20,13 @@ VeloStat is a single-page ridership dashboard for Washington, D.C. It explores h
 | Visualization | Chart.js type | What the chart measures |
 | --- | --- | --- |
 | Ride volume | Line | Rental totals for each year, aligned by month, quarter or calendar day. February 29 occurs only in 2012. |
-| Rider mix | Pie with a center cutout | Select a rider type in the legend or ring to see its share of rentals. The legend gives exact totals. |
+| Rider mix | Pie with a center cutout | Hover over the ring to preview a share or select a rider type in the legend to keep it displayed. The legend gives exact totals. |
 | Rides by hour | Bar | Counts by local start hour. The daily average divides each hour's total by the number of selected dates. |
 | Rides by weekday | Bar | Totals by day of the week, or the average per matching weekday. Each weekday uses its own date count. |
 
 Use the year and day controls to update the entire report. Weekdays include Monday through Friday, including holidays. The top strip shows total rides, the daily average, the busiest date and the busiest hour. Its miniature charts show chronological monthly totals, averages by weekday and totals by hour, respectively.
 
-Expand a chart to read its summary and open **View chart data**. Average values are rounded to the nearest ride for display. **Data explorer** supports date and weekday search, column sorting and pagination. **Export CSV** downloads every matching day, including all search results across pages in the explorer.
+Click a chart card or press Enter on its title to read the summary and open **View chart data**. Click the chart again, click outside it or press Escape to return. Average values are rounded to the nearest ride for display. **Data explorer** supports date and weekday search, column sorting and pagination. **Export CSV** downloads every matching day, including all search results across pages in the explorer.
 
 ## Data and provenance
 

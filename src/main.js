@@ -1,4 +1,4 @@
-import { animate, stagger, utils } from 'animejs'
+import { animate, stagger, waapi } from 'animejs'
 import {
   createIcons,
   LayoutGrid,
@@ -14,7 +14,6 @@ import {
   Trophy,
   Clock,
   Search,
-  Maximize2,
   ArrowUpRight,
   X,
 } from 'lucide'
@@ -47,7 +46,6 @@ const icons = {
   Trophy,
   Clock,
   Search,
-  Maximize2,
   ArrowUpRight,
   X,
 }
@@ -62,16 +60,22 @@ const isExplorer = () => location.hash === '#explorer'
 const dayType = () => $('#days').value
 const buttons = $$('[data-year]')
 const detail = $('#detail')
-const pattern = $('.sky-pattern')
+const light = $('.sky-light')
 const finePointer = matchMedia('(hover: hover) and (pointer: fine)')
 let expandedChart
 let dialogSource
 let dialogMotion
 
+let lightFrame, lightX, lightY
 window.addEventListener('pointermove', ({ clientX, clientY }) => {
-  if (reducedMotion.matches || !finePointer.matches) return
-  pattern.style.setProperty('--x', clientX + 'px')
-  pattern.style.setProperty('--y', clientY + 'px')
+  if (reducedMotion.matches || !finePointer.matches || detail.open || $('#about').open) return
+  lightX = clientX
+  lightY = clientY
+  if (lightFrame) return
+  lightFrame = requestAnimationFrame(() => {
+    light.style.transform = `translate3d(${lightX}px, ${lightY}px, 0)`
+    lightFrame = null
+  })
 })
 
 function intro() {
@@ -166,14 +170,15 @@ function draw(key, container = $('#panel-' + key)) {
 
 function zoomOrigin(dialog) {
   const card = dialogSource?.getBoundingClientRect()
-  if (!card?.width) return { x: 0, y: 0, scale: 0.82 }
+  if (!card?.width) return 'scale(0.82)'
 
-  // Use a single scale so the chart keeps its proportions, even on narrow screens.
-  return {
-    x: card.left + card.width / 2 - document.documentElement.clientWidth / 2,
-    y: card.top + card.height / 2 - window.innerHeight / 2,
-    scale: Math.min(0.8, card.width / dialog.offsetWidth, card.height / dialog.offsetHeight),
-  }
+  // Start within the visible part of a card, even after scrolling partway past it.
+  const top = Math.max(card.top, $('header').getBoundingClientRect().bottom)
+  const bottom = Math.min(card.bottom, window.innerHeight)
+  const x = card.left + card.width / 2 - document.documentElement.clientWidth / 2
+  const y = (top + bottom - window.innerHeight) / 2
+  const scale = Math.min(0.62, card.width / dialog.offsetWidth, card.height / dialog.offsetHeight)
+  return `translate(${x}px, ${y}px) scale(${scale})`
 }
 
 function showDialog(dialog, source, renderContent) {
@@ -184,15 +189,15 @@ function showDialog(dialog, source, renderContent) {
   renderContent?.()
   if (reducedMotion.matches) return
 
-  const { x, y, scale } = zoomOrigin(dialog)
-  dialogMotion = animate(dialog, {
-    x: [x, 0],
-    y: [y, 0],
-    scale: [scale, 1],
-    opacity: { from: 0, to: 1, duration: 170 },
-    duration: 420,
-    ease: 'outCubic',
-    onComplete: utils.cleanInlineStyles,
+  // A single native transform keeps the motion independent of Chart.js redraws.
+  dialogMotion = waapi.animate(dialog, {
+    transform: { from: zoomOrigin(dialog), to: 'none' },
+    duration: source ? 540 : 280,
+    ease: source ? 'cubic-bezier(.38, .08, .22, 1.08)' : 'outCubic',
+    onComplete: () => {
+      dialog.style.removeProperty('transform')
+      dialogMotion = null
+    },
   })
 }
 
@@ -214,10 +219,10 @@ function closeDialog(dialog, immediate = false) {
   if (immediate || reducedMotion.matches) return finish()
 
   dialog.classList.add('closing')
-  dialogMotion = animate(dialog, {
-    ...zoomOrigin(dialog),
-    opacity: 0,
-    duration: 240,
+  dialogMotion = waapi.animate(dialog, {
+    transform: zoomOrigin(dialog),
+    opacity: { to: 0, delay: dialogSource ? 190 : 0, duration: 140 },
+    duration: dialogSource ? 330 : 180,
     ease: 'inOutQuad',
     onComplete: finish,
   })
@@ -241,6 +246,12 @@ function expand(key) {
   showDialog(detail, $('#panel-' + key), () => draw(key, container))
 }
 
+function isChartSurface(event) {
+  if (event.target.closest('.select, .chart-key button, details')) return false
+  const selection = window.getSelection()
+  return !event.detail || selection.isCollapsed || !event.currentTarget.contains(selection.anchorNode)
+}
+
 function initializePanels() {
   for (const key of Object.keys(panels)) {
     const container = document.createElement('section')
@@ -248,7 +259,12 @@ function initializePanels() {
     container.id = 'panel-' + key
     container.innerHTML = chartMarkup(key)
     container.querySelector('select')?.addEventListener('change', () => draw(key))
-    container.querySelector('.expand').addEventListener('click', () => expand(key))
+    container.addEventListener('click', (event) => {
+      if (!isChartSurface(event)) return
+      // Give the native dialog a keyboard focus target to return to on close.
+      container.querySelector('.expand').focus({ preventScroll: true })
+      expand(key)
+    })
     $('#charts').append(container)
   }
 }
@@ -370,13 +386,17 @@ for (const [key, delta] of [
 
 $$('[data-about]').forEach((button) => button.addEventListener('click', () => showDialog($('#about'))))
 $$('dialog').forEach((dialog) => {
-  dialog.querySelector('[data-close]').addEventListener('click', () => closeDialog(dialog))
   dialog.addEventListener('cancel', (event) => {
     // A second Escape can force a native close before the exit animation ends.
     event.preventDefault()
     closeDialog(dialog, !event.cancelable)
   })
   dialog.addEventListener('click', (event) => {
+    if (dialog === detail) {
+      if (isChartSurface(event)) closeDialog(dialog)
+      return
+    }
+    if (event.target.closest('[data-close]')) return closeDialog(dialog)
     if (event.target !== dialog) return
     const rect = dialog.getBoundingClientRect()
     if (

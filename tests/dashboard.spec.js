@@ -22,7 +22,7 @@ test('filtered summary, expanded views and table stay in sync', async ({ page })
     ['hours', 24],
     ['days', 2],
   ]) {
-    await page.locator('#panel-' + key + ' .expand').click()
+    await page.locator('#panel-' + key + ' canvas').click()
     const dialog = page.getByRole('dialog')
     await expect(dialog).toContainText('2012 / Weekends')
     await dialog.getByText('View chart data').click()
@@ -46,7 +46,7 @@ test('filtered summary, expanded views and table stay in sync', async ({ page })
 
 test('grouping controls and detail tables use the selected interval', async ({ page }) => {
   await page.locator('#panel-trend select').selectOption('Quarterly')
-  await page.locator('#panel-trend .expand').click()
+  await page.locator('#panel-trend h2 button').press('Enter')
   const dialog = page.locator('#detail')
   await dialog.locator('summary').focus()
   await page.keyboard.press('Enter')
@@ -55,7 +55,9 @@ test('grouping controls and detail tables use the selected interval', async ({ p
   await expect(dialog.locator('tbody tr')).toHaveCount(366)
   await expect(dialog.locator('tbody tr').nth(59)).toContainText('Feb 29')
   await expect(dialog.locator('tbody tr').nth(59)).toContainText('—')
-  await dialog.locator('[data-close]').click()
+  await dialog.locator('canvas').click()
+  await expect(dialog).not.toBeVisible()
+  await expect(page.locator('#panel-trend h2 button')).toBeFocused()
   await page.locator('#panel-hours select').selectOption('Total')
   await expect(page.locator('#panel-hours')).toContainText('336,860 rides')
   await page.locator('nav [data-about]').click()
@@ -63,6 +65,42 @@ test('grouping controls and detail tables use the selected interval', async ({ p
     'href',
     'https://doi.org/10.24432/C5W894',
   )
+})
+
+test('chart moves visibly from the clicked card to the center and back', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  const card = page.locator('#panel-mix')
+  const dialog = page.locator('#detail')
+  await card.locator('.chart-key button').last().click()
+  await expect(dialog).toBeHidden()
+  await card.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+  const start = await card.evaluate((el) => {
+    const source = el.getBoundingClientRect()
+    el.click()
+    const modal = document.querySelector('#detail')
+    const rect = modal.getBoundingClientRect()
+    return {
+      offset: rect.left + rect.width / 2 - (source.left + source.width / 2),
+      scale: rect.width / modal.offsetWidth,
+      opacity: getComputedStyle(modal).opacity,
+    }
+  })
+  expect(Math.abs(start.offset)).toBeLessThan(2)
+  expect(start.scale).toBeLessThan(0.7)
+  expect(start.opacity).toBe('1')
+  await expect(dialog).toHaveCSS('transform', 'none')
+  const bounds = await dialog.boundingBox()
+  const viewport = page.viewportSize()
+  expect(Math.abs(bounds.x + bounds.width / 2 - viewport.width / 2)).toBeLessThan(2)
+  expect(Math.abs(bounds.y + bounds.height / 2 - viewport.height / 2)).toBeLessThan(2)
+  await dialog.locator('.chart-key button').first().click()
+  await expect(dialog).toBeVisible()
+  await page.mouse.click(5, 5)
+  await expect(dialog).toBeHidden()
+  await card.click({ position: { x: 15, y: 20 } })
+  await expect(dialog).toBeVisible()
+  await dialog.locator('canvas').click()
+  await expect(dialog).toBeHidden()
 })
 
 test('CSV export honors filters and search across pages', async ({ page }) => {
@@ -125,6 +163,10 @@ test('touch navigation, filters and search fit narrow screens', async ({ browser
   await page.goto('/')
   await page.locator('[data-year="2011"]').tap()
   await expect(page.locator('#total')).toHaveText('1,243,103')
+  await page.locator('#panel-hours canvas').tap()
+  await expect(page.locator('#detail')).toBeVisible()
+  await page.locator('#large-chart canvas').tap()
+  await expect(page.locator('#detail')).toBeHidden()
   await page.locator('#nav-explorer').tap()
   await page.locator('#query').fill('Jul 4')
   await expect(page.locator('#records')).toContainText('6,043')

@@ -519,8 +519,15 @@ h2 {
   min-width: 0;
   position: relative;
 }
+.charts .panel {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+h2 button {
+  letter-spacing: inherit;
+  text-align: left;
+}
 .panel-head,
-.chart-controls,
 .chart-key {
   display: flex;
   align-items: center;
@@ -529,8 +536,8 @@ h2 {
   justify-content: space-between;
   gap: 8px;
 }
-.chart-controls {
-  gap: 10px;
+.charts .panel-head {
+  min-height: 35px;
 }
 .panel .select {
   height: 35px;
@@ -656,6 +663,8 @@ h2 {
 }
 .chart-tip {
   position: absolute;
+  inset: 0 auto auto 0;
+  width: max-content;
   z-index: 1;
   max-width: 100%;
   padding: 10px 14px;
@@ -667,7 +676,7 @@ h2 {
   font-size: 12px;
   font-weight: 650;
   pointer-events: none;
-  transition: opacity 140ms, translate 140ms, left 90ms ease-out, top 90ms ease-out;
+  transition: opacity 140ms, translate 140ms, transform 90ms ease-out;
 }
 .chart-tip[aria-hidden='true'] {
   opacity: 0;
@@ -855,8 +864,7 @@ dialog {
   box-shadow: 0 24px 80px #06183833;
 }
 dialog::backdrop {
-  background: #14234266;
-  backdrop-filter: blur(7px);
+  background: #26395575;
   transition: opacity 240ms ease;
 }
 @starting-style {
@@ -902,6 +910,16 @@ dialog.closing::backdrop {
 }
 #detail {
   width: min(950px, 94vw);
+  cursor: zoom-out;
+}
+#detail details {
+  cursor: auto;
+}
+#detail::backdrop {
+  transition: opacity 400ms ease-in-out;
+}
+#detail.closing::backdrop {
+  transition-duration: 330ms;
 }
 .detail-body {
   padding-top: 16px;
@@ -952,7 +970,6 @@ details {
 }
 
 /* Hover feedback */
-.expand .lucide,
 .eyebrow .lucide {
   transition: transform 300ms cubic-bezier(.22, 1.5, .4, 1);
 }
@@ -978,9 +995,6 @@ details {
     transform: rotate(-7deg) scale(1.08);
     box-shadow: 0 5px 11px -5px color-mix(in srgb, var(--accent) 45%, transparent);
   }
-  .expand:hover .lucide {
-    transform: scale(1.18);
-  }
   .hero .wrap:hover .art img {
     scale: 1.035;
   }
@@ -1000,9 +1014,6 @@ details {
   }
   .charts {
     grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
-  }
-  .chart-controls {
-    gap: 7px;
   }
   .art {
     mask-image: linear-gradient(90deg, transparent 8%, #000 59%);
